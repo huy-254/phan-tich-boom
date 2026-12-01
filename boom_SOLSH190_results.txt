@@ -1,0 +1,24 @@
+Tong khoi luong boom:      8.972 kg
+Chuyen vi trung binh cac nut cua mat cat (mm)
+  x =  -0.3550 m   UY =     0.0000 mm   UZ =     0.0000 mm
+  x =   0.0097 m   UY =     0.0000 mm   UZ =     0.0000 mm
+  x =   0.5780 m   UY =     0.0000 mm   UZ =     0.0000 mm
+  x =   0.9927 m   UY =     1.4479 mm   UZ =     0.0006 mm
+  x =   1.2000 m   UY =     3.4423 mm   UZ =     0.0006 mm
+  x =   1.4859 m   UY =     7.7148 mm   UZ =     0.0014 mm
+  x =   2.0024 m   UY =    20.3135 mm   UZ =     0.0020 mm
+  x =   2.4300 m   UY =    35.9184 mm   UZ =     0.0026 mm
+  x =   2.4985 m   UY =    38.8271 mm   UZ =     0.0024 mm
+  x =   2.9965 m   UY =    62.5317 mm   UZ =     0.0015 mm
+  x =   3.2999 m   UY =    78.4087 mm   UZ =     0.0005 mm
+Tan so rieng (Hz)
+  Mode   1.   f =    23.6528 Hz
+  Mode   2.   f =    24.5910 Hz
+  Mode   3.   f =   139.6271 Hz
+  Mode   4.   f =   142.2459 Hz
+  Mode   5.   f =   299.3974 Hz
+  Mode   6.   f =   337.8561 Hz
+  Mode   7.   f =   347.9677 Hz
+  Mode   8.   f =   442.0928 Hz
+  Mode   9.   f =   561.3975 Hz
+  Mode  10.   f =   600.3607 Hz

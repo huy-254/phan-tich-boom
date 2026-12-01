@@ -1,0 +1,157 @@
+BOOM PHAI - HINH DANG MOI (trich tu cum_boom_phai.igs)  -  ghi chu so voi project boom cu
+
+Chay: main_boom.m (MATLAB R2016b tro len). Moi tham so chua chac chan nam o khoi
+"THAM SO CAN XAC NHAN" dau main_boom.m.
+
+1. Du lieu hinh hoc
+ - toa_do_cac_mat_cat.txt / .xlsx: 17 mat cat mau x 16 diem (x y z, mm, toa do CATIA),
+   cung thu tu diem nhu file cu. Canh thang chi co 2 diem dau mut, moi goc bo co 7 diem.
+ - Vung canh xuyen qua boom (-0.6 < x < 628.8 mm) DA DUOC DONG KIN: vo tren va thanh ben
+   lay tu mat CAD chua cat (cung 1 mat loft voi phan con lai), goc bo tren dung lai R ~ 22 mm.
+   Mat cat lien tuc voi CAD tai 2 bien (lech < 0.3 mm).
+ - x_rib_boom.txt: vach rib (mm), gom 2 vach dam canh tai x = 160 va 578 (diem ngam).
+ - Sai so noi suy tuyen tinh so voi CAD: < 0.8 mm o doan than sau canh, < 1.4 mm o vung
+   canh xuyen, < 1.8 mm o doan mui.
+ - Be mat IGES la mat ngoai vo -> offset_skin = -1 (mat giua lech vao trong t/2).
+ - Vung xep lop (do tren CATIA): KV1 (doan dau, noi canh chinh): x <= 1200 mm,
+   KV2: 1200 < x <= 2430 mm, KV3 (doan cuoi): x > 2430 mm. Chong lop giu nhu boom cu.
+ - Chom bit dau (x < -358.5 mm) khong dua vao mo hinh; boom bat dau tai x = -355 mm.
+ - ve_mode_shape_boom.m: ve be mat boom bien dang (chuyen vi tinh va 3 mode moi phuong),
+   to mau theo 10 dai mau jet, net dut xam la hinh dang ban dau.
+
+2. He toa do khac code cu
+ - X huong ve duoi (code cu: duoi boom o x am), Z huong len (code cu: Z huong xuong).
+ - Nut dam: 100 nut chia deu, nut gan nhat duoc keo ve dung diem ngam va rib
+   (thay cho chi so co dinh 69, 76 trong code cu). Noi suy mat cat theo x thay vi theo s.
+
+3. Sua cac loi trong code cu (nen kiem tra lai neu dung code cu cho bai bao)
+ a. coupled_beam_boom: code cu truyen EIy_boom (I tinh theo khoang cach Z) cho bac tu do
+    phuong Y. Uon phuong Y phai dung EIz_boom -> da doi.
+ b. Cac cong thuc dung toa do Y tuyet doi (global ~1.4-1.5 m) thay vi khoang cach toi
+    truc doi xung: m_rib = ...*(y9+y8)*h, ty so y9/y8 va thua so *y_coord(2) trong q_b.
+    -> dung khoang cach |Y - Yc|.
+ c. Khoi luong rib (kg) duoc cong thang vao m_boom (kg/m), va bien rib khong bao gio
+    duoc dat lai = 0 nen sau rib dau tien moi mat cat deu co rib.
+    -> rib la khoi luong tap trung tai nut (cong vao ma tran khoi luong).
+ d. z_E bo sot thanh ben (ele 8) -> da them. Goc bo co the rat day (KV1: ~22 mm) nen
+    mat giua cua moi phan tu (ke ca goc) duoc dich t/2 theo phap tuyen (offset_skin).
+ e. Tan so rieng tung phuong: code cu sap xep vec-to rieng V_y, V_z theo thu tu cua bai
+    toan ghep (bien ii) -> sap xep rieng cho tung phuong.
+ f. transform_sections quay mat cat quanh goc toa do (0,0,0) nen voi x ~ 3 m gay chuyen
+    vi gia lon -> quay quanh truc dam (x_i, Yc, z_E); doi dau goc quanh truc y.
+ g. Tsai-Hill: lay max khi doi dau sigma va tau (2 phia mat cat keo/nen nguoc nhau).
+ h. Tieu de mode: uon phuong Y la uon trong mat phang ngang.
+ i. Moment cua phan tu thanh ben nghieng dung (dz^2/12, dy^2/12) thay vi L^3/12.
+ j. Dien tich mien kin (rib, Bredt) tinh bang polyarea tu 16 diem thay vi hinh thang.
+
+4. Giu nguyen phuong phap cu
+ - M_b, F_shear tinh theo goi tua don tai 2 diem ngam (dam FE lai ngam hoan toan).
+ - Dong cat: ly tuong hoa 1 boom tai goc tren, q_s0 tu can bang moment quanh diem dat luc.
+ - Xep lop KV1/KV2/KV3, rib 2CDB400/F10(F20)/2CDB400, vat lieu CDB400/CUD300/HM80.
+
+5. Luu y nho trong ply.m (khong sua): nhanh "if vf < ..." dung bien SLm_tens (S hoa)
+   chua dinh nghia, se bao loi neu nhanh nay duoc chay.
+
+6. Mo hinh khoi ANSYS (gen_apdl_for_boom_SOLSH190.py)
+ - Chay: py -3 gen_apdl_for_boom_SOLSH190.py (cung thu muc voi toa_do_cac_mat_cat.txt, x_rib_boom.txt)
+   -> APDL_for_boom_SOLSH190.inp (tinh: Fy tai dau duoi; dao dong rieng 10 mode) + hinh kiem tra mat cat.
+ - Vo 4 tang SOLSH190 (woven ngoai / loi chia 2 / woven trong), goc bo xep lop rieng, 8 rib SOLSH190.
+   Boom khong co khoi foam rieng nen khong dung SOLID185.
+ - Goc bo KV1 day 21.7 mm tren R 22 mm: offset huong ve 'tieu diem' de khong suy bien.
+   Dau mui (x < -250 mm) bi giam chieu day vo cho vua mat cat.
+ - Khoi luong mo hinh khoi ~12.1 kg, nho hon mo hinh dam (14.5 kg) chu yeu do mo hinh thanh mong
+   tinh goc day theo chieu dai cung ngoai x chieu day (dem du khoang 2 lan dien tich goc KV1).
+
+7. Chay ANSYS va so sanh (25/11/2026)
+ - chay_boom_SOLSH190.bat: chay Python sinh APDL roi ANSYS231 -b trong E:\luan an\ve lai UAV - ANSYS\APDL boom SOLSH190,
+   chep boom_SOLSH190_results.txt, boom_SOLSH190_curves.txt, boom_out.txt ve thu muc nay.
+ - Da sua: vo dung LOCAL 11 (truc x // X) thay ESYS 0 (SOLSH190 lay truc x theo canh I-J = vong chu vi,
+   lam lop UD 0 do bi xoay ngang -> ket qua mem gap ~5 lan).
+ - Ket qua: f1 = 29.89 Hz (MATLAB 31.79, -6.0%), MAC 1.000; chuyen vi duoi 56.8 mm (MATLAB 48.5, +17%).
+
+8. Sua cach tinh goc bo tron (30/11/2026)
+ - Cu: moi phan tu goc = chieu dai day cung MAT NGOAI x t (tam lech vao t/2). Voi KV1 (t = 21.74 mm,
+   R = 22 mm) cach nay dem gan gap 2 lan dien tich goc (vd x = 300: goc tren 662 mm2 thay vi 334 mm2).
+ - Moi (main_boom.m: corner_model = 'annulus', mac dinh): goc la quat vanh khan, R ngoai khop duong
+   tron qua cac diem 2-8 / 9-15 (mat IGES), R trong = max(R - t, 0). Tich phan chinh xac A, EA,
+   momen tinh, momen quan tinh, khoi luong cho TUNG LOP theo thu tu xep lop tu ngoai vao trong
+   (corner_annulus.m), modun doc truc tung lop theo CLT (ply_axial_modulus.m, sum E_k t_k = Ex t).
+   Dong cat (B_u, d_u, d_l) dung EA va trong tam that cua goc. corner_model = 'oml' cho lai ket qua cu.
+ - Kiem tra (ban Python cua code): KV2/KV3 EI lech mo hinh khoi ANSYS <= 2%; KV1 EI = 0.74 lan
+   ANSYS (luoi ANSYS dung offset 'tieu diem', dien tich goc KV1 ~1.35 lan vanh khan).
+   Mode 1/2: 28.75 / 29.42 Hz (ANSYS 29.89 / 30.45); chuyen vi duoi 59.6 mm (ANSYS 56.8 mm).
+   Khoi luong vo 10.03 kg (cu 13.97 kg).
+ - Dau mui (x < -60 mm) R < t: R trong = 0, toi da 8% chieu day xep lop khong con cho.
+
+9. Vat lieu va goc KV1 moi (30/11/2026)
+ - CDB400.m, CUD300.m thay bang material_2D.m: woven (vai carbon 400 g/m2, 2 lop +-45), UD (carbon
+   300 g/m2); ten bien *_woven, *_UD (stack: par_woven, par_UD). HM80.m thay bang PVC_Foam.m (E 70 MPa,
+   rho 60 kg/m3, ten bien *_core nhu cu). EDB300.m khong dung. Generator APDL dung cung so lieu PVC.
+ - Goc KV1: 1woven/10(woven+UD)/2woven, t = 8.32 mm (truoc 21.74 mm), R trong >= 11.7 mm.
+ - gen_apdl_for_boom_SOLSH190.py: cung xep lop goc KV1 moi; goc co R - t >= 2 mm thi offset theo
+   ban kinh (vanh khan, dung nhu MATLAB), con lai moi dung 'tieu diem'. Khoi luong mo hinh khoi 9.14 kg,
+   mo hinh dam 9.14 kg (vo 8.63 + rib 0.51).
+
+10. Kiem tra xep lop / vat lieu mo hinh khoi va cap nhat bao cao (30/11/2026)
+ - gen_apdl_for_boom_SOLSH190.py: xep lop vo (KV1, KV2 1woven/F5/1woven; KV3 14woven), goc bo (KV1 1woven/10(woven+UD)/2woven;
+   KV2, KV3 1woven/3(woven+4UD)/2woven), rib (2woven/F10 hoac F20/2woven) va vat lieu (material_2D.m, PVC_Foam.m) TRUNG voi
+   cross_section_analysis_boom.m. Chi sua chu thich cu (HM80 -> PVC, CDB400/CUD300 -> woven/UD, "3 tang" -> 4 tang).
+ - MATLAB: 8.96 kg (vo 8.49 + rib 0.47), f1 = 23.59 Hz (Z) / 24.55 Hz (Y), chuyen vi duoi 78.12 mm, Tsai-Hill max 0.187 (goc duoi, x = 1200).
+ - ANSYS SOLSH190: 8.97 kg, f1 = 23.65 / 24.59 Hz (+0.3% / +0.1%, MAC 1.000), chuyen vi duoi 78.44 mm (+0.4%).
+ - bao_cao_ket_qua_boom_phai.docx va hinh_bao_cao/ da cap nhat theo so lieu tren.
+
+11. Mode shape 3D cua SOLSH190 va bo cuc bao cao moi (30/11/2026)
+ - gen_apdl_for_boom_SOLSH190.py ghi them: boom_SOLSH190_oml_nodes.txt (so hieu nut mat ngoai, tram x cot),
+   boom_SOLSH190_oml_xyz.txt (toa do nut); APDL ghi boom_SOLSH190_shapes.txt (UX UY UZ moi nut, 10 mode).
+   chay_boom_SOLSH190.bat chep them boom_SOLSH190_shapes.txt.
+ - Phan loai mode SOLSH190 (tach chuyen vi mat ngoai moi mat cat): mode 5 = xoan (99%), mode 8, 9 = bien dang mat cat,
+   mode 10 = uon dung bac 4 lan bien dang mat cat.
+ - Hinh doi chieu mode shape (trai: mo hinh dam, phai: SOLSH190, chung goc nhin va thang mau): hinh_bao_cao/mode_pair_1..6.png.
+
+12. Sua Hinh 5 (mode shape mo hinh dam) va Hinh 7 (MAC) (30/11/2026)
+ - mode_pair_1..6.png: mat cat mo hinh dam truoc chi co 31 diem (thanh ben la 1 o dai) -> matplotlib sap xep do sau sai,
+   ve thanh duoi/thanh sau de len mat tren (dai bac thang, khia o dau boom). Nay chu vi chia lai deu 121 diem theo do dai cung.
+ - fig_cmp_mac.png: MAC cu tinh tren chuyen vi trung binh mat cat [uy; uz] -> mode 5 SOLSH190 (xoan, phan tinh tien ~1%)
+   cho MAC "ao" 0.59 voi mode dam 2. Nay MAC tinh tren toan truong UX, UY, UZ cac nut mat ngoai (mode dam khai trien theo
+   mat cat phang): mode 5, 8, 9 co MAC <= 0.01 voi moi mode dam; cac cap uon 1.000/1.000/0.999/0.999/0.986/0.989;
+   mode 10 - mode dam 8: 0.26 (truoc 0.47).
+ - Bao cao: thay Hinh 5, Hinh 7, cot MAC Bang 5, chu thich Hinh 7, cau mo ta cach tinh MAC (muc 2.3) va doan sau Bang 5.
+ - Bo muc 1 "Tom tat ket qua" (ca Bang 1) khoi bao cao; danh so lai muc 1-7 va Bang 1-6.
+
+13. Them bac tu do xoan vao mo hinh dam (30/11/2026)
+ - 5 bac tu do/nut: [v, dv/dx, w, dw/dx, theta_x]; v, w la chuyen vi tam cat S.
+ - cross_section_analysis_boom.m (muc 4b): duong trung binh vo (dich t/2 vao trong), tam cat z_S tu dong cat kin duoi Vy,
+   GJ = 4 A_m^2 / sum(ds/(G t)) (Bredt-Batho, G t = G_lop_ghep*t cua vo/goc), Ip = momen quan tinh khoi luong vo quanh S,
+   e = z_c - z_S; rib: Ip_rib_node, em_rib_node (tam phang lap kin mat cat). Bo qua venh (warping).
+ - BernoulliBeam.m: phan tu 10x10, xoan tuyen tinh (GJ, Ip), ghep quan tinh uon Y - xoan M_v,th = -m e int(N_v N_th).
+ - coupled_beam_boom.m: ngam ca theta_x; phan loai mode theo dong nang (mode_kind Y/Z/X, E_frac); tai tinh co them
+   momen xoan -Fy (z_load - z_S) (z_load ~ z_S o dau duoi -> goc xoan 7e-6 rad, chuyen vi tinh khong doi 78.12 mm).
+ - main_boom.m, ve_mode_shape_boom.m (them doi so z_S): chi so bac tu do theo ndof = 5.
+ - Ket qua: GJ 7.2..399.7 kN.m^2; mode xoan bac 1 = 295.38 Hz (SOLSH190 mode 5 = 299.40 Hz, +1.4%, MAC 0.998);
+   xoan bac 2 = 778.92 Hz; cac mode uon gan nhu khong doi (Y2 145.08 -> 145.06, Y3 374.03 -> 373.98, Y4 738.98 -> 736.73).
+ - Bao cao: Hinh 3 (them GJ), Hinh 5 (7 cap, them cap xoan), Hinh 6, 7, 8; Bang 3 (them cot GJ), Bang 4; muc 1.1 (them
+   muc Xoan), doan sau Bang 4, muc Luu y. Bang 5, Hinh 9, 10 va Bang 6 khong doi.
+ - Hinh 7 (fig_cmp_mac.png) chi con ma tran MAC 7 x 7 (mode 1-7 cua mo hinh dam va SOLSH190); sua chu thich va doan sau Bang 4.
+
+14. Don gian hoa cach tinh goc bo tron (30/11/2026)
+ - Bo tham so corner_model ('annulus' / 'oml') trong main_boom.m: goc bo tron luon tinh nhu quat vanh khan xep lop
+   (corner_annulus.m). cross_section_analysis_boom.m: canh phang chi tinh cho vo (id_skin), goc tinh truc tiep bang
+   corner_annulus, bo cac mang E_e, mA_e, bien mA_corner khong con dung. Ket qua khong doi (sai khac 0).
+
+15. Bo gia co cheo (gcc) (30/11/2026)
+ - main_boom.m: bo cac tham so gcc_on, x_gcc, z_gcc_bot, h0_gcc, x_gcc_ramp, gama_gcc, bien f_skin_gcc, z_l_gcc va
+   khoi if dat gcc/h_gcc trong vong lap mat cat; hinh nghich dao HSAT con 5 o (bo "Phan gia co cheo", IRF_GCC.txt).
+ - cross_section_analysis_boom.m: bo xep lop/modun gcc, phan cong khoi luong va EA, EI cua dai gcc, ung suat, dong cat,
+   Tsai-Hill, von Mises cua gcc; EA_boom = 2*sum(EA_e), z_E = z_ctr + sum(Sz_e)/sum(EA_e).
+ - Bao cao: bo cau "Gia co cheo trong KV1: dang tat." o muc vung xep lop.
+ - Ket qua khong doi (gcc truoc do dang tat).
+
+16. File so sanh voi ANSYS: so_sanh_SOLSH190.m (30/11/2026)
+ - Chay sau main_boom (cung workspace), doc ket qua chay_boom_SOLSH190.bat: boom_SOLSH190_results.txt (khoi luong,
+   tan so), boom_SOLSH190_curves.txt (dong mode 0 = chuyen vi tinh), boom_SOLSH190_shapes.txt, _oml_nodes.txt, _oml_xyz.txt.
+ - In khoi luong, chuyen vi Y dau duoi, bang ghep cap mode (MAC >= 0.8) kem sai khac tan so; ve ma tran MAC 3D 7x7
+   (nut mat ngoai, mode dam khai trien theo mat cat phang), chuyen vi Y doc boom, tan so rieng.
+ - main_boom.m: bo doan doc chuyen_vi_boom_FEM.txt (file khong con duoc tao); v_tai_luc tinh trong so_sanh_SOLSH190.m.
+ - Them hinh mode shape tung cap (mode SOLSH190 1..n_show co MAC >= 0.8): trai mo hinh dam, phai SOLSH190, ve tren cung
+   luoi nut mat ngoai, mode dam dong pha va chuan bien do theo SOLSH190, chung thang mau |u| va he so phong dai.
+   luu_hinh = true -> ghi de hinh_bao_cao/mode_pair_<j>.png.

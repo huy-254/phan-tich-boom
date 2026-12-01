@@ -1,0 +1,13 @@
+Da ve mat cat: boom_SOLSH190_section_x-0286.png
+Da ve mat cat: boom_SOLSH190_section_x00388.png
+Da ve mat cat: boom_SOLSH190_section_x01030.png
+Da ve mat cat: boom_SOLSH190_section_x01797.png
+Da ve mat cat: boom_SOLSH190_section_x02997.png
+Cot tren duong bao: 60, tram doc boom: 104, nut: 34320, phan tu: 26512, section: 11
+Jacobian goc nho nhat: 1.401e-08
+  TYPE 1 Vo thuong (4 tang)         14832 pt     4.105 kg
+  TYPE 2 Goc bo (4 tang)             9888 pt     4.469 kg
+  TYPE 3 Rib                         1792 pt     0.397 kg
+  Tong khoi luong boom: 8.972 kg
+Da ghi C:\Users\Admin\OneDrive\UAV tu xay dung\3. phan tich boom\APDL_for_boom_SOLSH190.inp
+Da ghi E:\luan an\ve lai UAV - ANSYS\APDL boom SOLSH190\APDL_for_boom_SOLSH190.inp

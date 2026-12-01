@@ -1,0 +1,6 @@
+z_load = -0.0322 m, z_E tai dau duoi = -0.0324 m
+Goc bo tron: R = 20.0..22.0 mm, R_trong nho nhat = 11.68 mm, vat lieu bi cat toi da 0.0%
+Khoi luong vo = 8.490 kg, rib = 0.472 kg
+Tan so rieng uon phuong Y (Hz): 24.55  145.08  374.03  738.98  1133.46  
+Tan so rieng uon phuong Z (Hz): 23.59  148.13  388.45  766.82  1222.92  
+Chuyen vi phuong Y tai dau duoi: 78.12 mm
